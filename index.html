@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Personal AI</title>
 <style>
+* { box-sizing: border-box; }
 body {
   margin: 0;
   background: #101827;
@@ -13,23 +14,39 @@ body {
   font-family: Arial, sans-serif;
 }
 header {
-  background: #1e293b;
   padding: 20px;
+  background: #1e293b;
   text-align: center;
-  font-size: 23px;
+  font-size: 22px;
   font-weight: bold;
 }
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  background: #172438;
+}
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px;
+  color: white;
+  background: #2563eb;
+  cursor: pointer;
+}
 #chat {
-  padding: 15px;
   height: 65vh;
   overflow-y: auto;
+  padding: 15px;
 }
 .msg {
-  padding: 12px;
+  padding: 13px;
   margin: 12px 0;
   border-radius: 12px;
   background: #26364b;
-  max-width: 85%;
+  max-width: 88%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .user {
   background: #2563eb;
@@ -37,22 +54,22 @@ header {
 }
 .controls {
   display: flex;
+  gap: 7px;
   padding: 12px;
-  gap: 8px;
 }
 input {
   flex: 1;
   min-width: 0;
-  padding: 13px;
+  padding: 14px;
   border: 0;
   border-radius: 10px;
+  font-size: 16px;
 }
-button {
-  background: #2563eb;
-  color: white;
-  border: 0;
-  border-radius: 10px;
-  padding: 12px;
+#status {
+  text-align: center;
+  color: #aabbd0;
+  font-size: 12px;
+  padding: 5px;
 }
 </style>
 </head>
@@ -60,42 +77,122 @@ button {
 
 <header>🤖 My Personal AI</header>
 
-<div id="chat">
-  <div class="msg">
-    Hello! Welcome to My Personal AI Assistant.
-    <br>Abhi main demo mode mein hoon.
-  </div>
+<div class="toolbar">
+  <button onclick="changeLanguage()">🌐 Language</button>
+  <button onclick="clearChat()">🗑️ Clear Chat</button>
 </div>
+
+<div id="chat"></div>
+<div id="status">Demo mode – AI API not connected</div>
 
 <div class="controls">
   <input id="message" placeholder="Type your message...">
+  <button onclick="startVoice()">🎤</button>
   <button onclick="sendMessage()">Send</button>
 </div>
 
 <script>
-function sendMessage() {
-  let input = document.getElementById("message");
-  let chat = document.getElementById("chat");
-  let value = input.value.trim();
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
 
-  if (!value) return;
+let language = localStorage.getItem("aiLanguage") || "en";
+let history = [];
 
-  let user = document.createElement("div");
-  user.className = "msg user";
-  user.textContent = value;
-  chat.appendChild(user);
+try {
+  history = JSON.parse(localStorage.getItem("aiHistory") || "[]");
+  if (!Array.isArray(history)) history = [];
+} catch (e) {
+  history = [];
+}
 
-  let reply = document.createElement("div");
-  reply.className = "msg";
-  reply.textContent =
-    "Message received! Real AI connection is our next step.";
-  chat.appendChild(reply);
+function save() {
+  localStorage.setItem("aiHistory", JSON.stringify(history));
+}
 
-  input.value = "";
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "msg " + type;
+  div.textContent = text;
+  chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
 }
+
+function welcome() {
+  addMessage(
+    language === "hi"
+    ? "Namaste! Main tumhara Personal Assistant hoon. Abhi Demo Mode mein hoon."
+    : "Hello! Welcome to My Personal AI. I am currently in demo mode.",
+    "bot"
+  );
+}
+
+function render() {
+  chat.innerHTML = "";
+  if (history.length === 0) {
+    welcome();
+    return;
+  }
+  history.forEach(item => {
+    addMessage(item.text, item.type);
+  });
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  history.push({text: text, type: "user"});
+
+  const reply = language === "hi"
+    ? "Tumhara message mil gaya! Real AI connection abhi baaki hai."
+    : "Message received! Real AI connection is our next step.";
+
+  history.push({text: reply, type: "bot"});
+
+  save();
+  render();
+  input.value = "";
+}
+
+function clearChat() {
+  if (!confirm("Clear all chat history?")) return;
+  history = [];
+  save();
+  render();
+}
+
+function changeLanguage() {
+  language = language === "en" ? "hi" : "en";
+  localStorage.setItem("aiLanguage", language);
+  render();
+}
+
+function startVoice() {
+  const Speech = window.SpeechRecognition ||
+                 window.webkitSpeechRecognition;
+
+  if (!Speech) {
+    alert("Voice typing is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new Speech();
+  recognition.lang = language === "hi" ? "hi-IN" : "en-IN";
+  recognition.onresult = event => {
+    input.value = event.results[0][0].transcript;
+  };
+  recognition.onerror = () => {
+    alert("Voice input could not start. Check microphone permission.");
+  };
+  recognition.start();
+}
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
+
+render();
 </script>
 
 </body>
 </html>
-
