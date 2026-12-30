@@ -1,48 +1,101 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>My AI Assistant</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body {
-      background: #101827;
-      color: white;
-      font-family: Arial;
-      text-align: center;
-      padding: 30px 15px;
-    }
-    .box {
-      background: #1e293b;
-      padding: 25px;
-      border-radius: 15px;
-      max-width: 400px;
-      margin: auto;
-    }
-    input {
-      padding: 13px;
-      width: 85%;
-      border-radius: 8px;
-      border: none;
-    }
-    button {
-      padding: 12px 25px;
-      margin-top: 15px;
-      background: #2563eb;
-      color: white;
-      border: none;
-      border-radius: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Personal AI</title>
+<style>
+body {
+  margin: 0;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  background: #1e293b;
+  padding: 20px;
+  text-align: center;
+  font-size: 23px;
+  font-weight: bold;
+}
+#chat {
+  padding: 15px;
+  height: 65vh;
+  overflow-y: auto;
+}
+.msg {
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 12px;
+  background: #26364b;
+  max-width: 85%;
+}
+.user {
+  background: #2563eb;
+  margin-left: auto;
+}
+.controls {
+  display: flex;
+  padding: 12px;
+  gap: 8px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+}
+</style>
 </head>
 <body>
-  <div class="box">
-    <h1>My AI Assistant 🤖</h1>
-    <p>Welcome! Your personal assistant.</p>
-    <input placeholder="Type your message...">
-    <br>
-    <button onclick="alert('Welcome to your AI Assistant!')">
-      Start
-    </button>
+
+<header>🤖 My Personal AI</header>
+
+<div id="chat">
+  <div class="msg">
+    Hello! Welcome to My Personal AI Assistant.
+    <br>Abhi main demo mode mein hoon.
   </div>
+</div>
+
+<div class="controls">
+  <input id="message" placeholder="Type your message...">
+  <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+function sendMessage() {
+  let input = document.getElementById("message");
+  let chat = document.getElementById("chat");
+  let value = input.value.trim();
+
+  if (!value) return;
+
+  let user = document.createElement("div");
+  user.className = "msg user";
+  user.textContent = value;
+  chat.appendChild(user);
+
+  let reply = document.createElement("div");
+  reply.className = "msg";
+  reply.textContent =
+    "Message received! Real AI connection is our next step.";
+  chat.appendChild(reply);
+
+  input.value = "";
+  chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
 </body>
 </html>
+
